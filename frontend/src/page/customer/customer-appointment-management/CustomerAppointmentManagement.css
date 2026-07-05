@@ -1,0 +1,50 @@
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.calendar-header {
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 0;
+}
+
+.calendar-cell {
+    border: 1px solid #ddd;
+    min-height: 80px;
+    padding: 5px;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    box-sizing: border-box;
+}
+
+.calendar-cell.disabled {
+    background-color: #f0f0f0;
+}
+
+.day-number {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.reservation-card {
+    background-color: #f1f8fe;
+    padding: 3px;
+    margin-bottom: 3px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+}
+
+.navigation-button {
+    cursor: pointer;
+    padding: 5px 10px;
+    margin: 0 5px;
+}
+
+.customer-management-page {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}

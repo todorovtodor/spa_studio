@@ -1,0 +1,55 @@
+.register-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+    gap: 6rem;
+    box-sizing: border-box;
+    flex-direction: row;
+}
+
+.password-requirements {
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.password-requirements li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: red;
+}
+
+.password-requirements li.valid {
+    color: green;
+}
+
+.password-requirements li::before {
+    content: '✗';
+    color: red;
+}
+
+.password-requirements li.valid::before {
+    content: '✓';
+    color: green;
+}
+
+
+@media (max-width: 768px) {
+    .register-page {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .logo {
+        max-width: 70vw;
+    }
+}

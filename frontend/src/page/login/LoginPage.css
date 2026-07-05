@@ -1,0 +1,22 @@
+.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+    gap: 6rem;
+    box-sizing: border-box;
+    flex-direction: row;
+}
+
+
+@media (max-width: 768px) {
+    .login-page {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .login-logo {
+        width: 60%;
+    }
+}
