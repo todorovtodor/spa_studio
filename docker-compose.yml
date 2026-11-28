@@ -1,0 +1,15 @@
+# Local development database. Credentials match the defaults in application.properties.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: spa_wellness
+      POSTGRES_USER: tad
+      POSTGRES_PASSWORD: tad
+    ports:
+      - "5432:5432"
+    volumes:
+      - spa_db:/var/lib/postgresql/data
+
+volumes:
+  spa_db:

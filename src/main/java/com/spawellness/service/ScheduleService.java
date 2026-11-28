@@ -1,5 +1,7 @@
 package com.spawellness.service;
 
+import com.spawellness.exception.ConflictException;
+import com.spawellness.exception.NotFoundException;
 import com.spawellness.dto.ScheduleDTO;
 import com.spawellness.exception.UserNotFound;
 import com.spawellness.model.Appointment;
@@ -81,13 +83,13 @@ public class ScheduleService {
 
     public void update(Long id, ScheduleDTO scheduleDTO) {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Не е намерен график с id " + id));
+                () -> new NotFoundException("Не е намерен график с id " + id));
 
         LocalTime startTime = LocalTime.parse(scheduleDTO.getStartTime());
         LocalTime endTime = LocalTime.parse(scheduleDTO.getEndTime());
 
         if (startTime.isAfter(endTime) || startTime.equals(endTime)) {
-            throw new RuntimeException("Крайният час трябва да е след началния.");
+            throw new IllegalArgumentException("Крайният час трябва да е след началния.");
         }
 
         List<Appointment> appointments = appointmentRepository.findBySchedule_Id(id);
@@ -96,7 +98,7 @@ public class ScheduleService {
             LocalTime appointmentEndTime = appointment.getEndDateTime().toLocalTime();
 
             if (appointmentStartTime.isBefore(startTime) || appointmentEndTime.isAfter(endTime)) {
-                throw new RuntimeException(
+                throw new ConflictException(
                         "Графикът не може да бъде променен, защото има резервация, която не попада в новите работни часове на специалиста.");
             }
         }
@@ -109,11 +111,11 @@ public class ScheduleService {
 
     public void delete(Long id) {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Не е намерен график с id " + id));
+                () -> new NotFoundException("Не е намерен график с id " + id));
 
         List<Appointment> appointments = appointmentRepository.findBySchedule_Id(id);
         if(!appointments.isEmpty()) {
-            throw new RuntimeException(
+            throw new ConflictException(
                     "Графикът не може да бъде изтрит, защото има резервации за този ден.");
         }
 

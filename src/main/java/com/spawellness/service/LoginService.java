@@ -8,6 +8,10 @@ import com.spawellness.exception.BadCredentialsException;
 import com.spawellness.model.User;
 import com.spawellness.repository.UserRepository;
 import io.jsonwebtoken.JwtException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
@@ -17,14 +21,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class LoginService {
 
+    private static final Logger logger = LoggerFactory.getLogger(LoginService.class);
+
     private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
 
+    private final String frontendUrl;
+
     public LoginService(AuthenticationManager authenticationManager, UserRepository userRepository,
-                        JwtService jwtService, PasswordEncoder passwordEncoder, MailService mailService) {
+                        JwtService jwtService, PasswordEncoder passwordEncoder, MailService mailService,
+                        @Value("${app.frontend-url}") String frontendUrl) {
+        this.frontendUrl = frontendUrl;
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
         this.jwtService = jwtService;
@@ -54,12 +64,16 @@ public class LoginService {
     public void generateResetToken(ForgotPasswordRequest resetPasswordRequest) {
         String email = resetPasswordRequest.getEmail();
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Няма потребител с такъв имейл"));
-
-        String resetToken = jwtService.generateResetPasswordToken(user);
-        String resetLink = "http://localhost:3000/reset-password?token=" + resetToken;
-        mailService.sendForgotPasswordEmail(email, resetLink);
+        // Same response whether or not the address exists, so the endpoint cannot be used to probe for accounts.
+        userRepository.findByEmail(email).ifPresent(user -> {
+            String resetToken = jwtService.generateResetPasswordToken(user);
+            String resetLink = frontendUrl + "/reset-password?token=" + resetToken;
+            try {
+                mailService.sendForgotPasswordEmail(email, resetLink);
+            } catch (MailException ex) {
+                logger.warn("Could not send password reset email: {}", ex.getMessage());
+            }
+        });
     }
 
     public void resetPassword(ResetPasswordRequest resetPasswordRequest) {
@@ -68,16 +82,16 @@ public class LoginService {
 
         try {
             if (!jwtService.isResetPasswordToken(token)) {
-                throw new RuntimeException("Невалиден токен за смяна на парола");
+                throw new IllegalArgumentException("Невалиден токен за смяна на парола");
             }
         } catch (JwtException e) {
-            throw new RuntimeException("Невалиден или изтекъл токен");
+            throw new IllegalArgumentException("Невалиден или изтекъл токен");
         }
 
         String email = jwtService.extractUsername(token);
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Няма потребител с такъв имейл"));
+                .orElseThrow(() -> new IllegalArgumentException("Невалиден или изтекъл токен"));
 
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);

@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/register")
-@CrossOrigin(origins = "*")
 public class RegisterController {
 
     private final RegisterService registerService;

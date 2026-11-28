@@ -1,5 +1,6 @@
 package com.spawellness.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.annotation.Nullable;
 
 public class UserDTO {
@@ -13,6 +14,7 @@ public class UserDTO {
     @Nullable
     private String profession;
     @Nullable
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // accepted on update, never serialized
     private String password;
 
     public UserDTO() {}

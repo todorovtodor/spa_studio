@@ -1,5 +1,6 @@
 package com.spawellness.service;
 
+import com.spawellness.exception.NotFoundException;
 import com.spawellness.dto.TreatmentDTO;
 import com.spawellness.dto.SpecialistDTO;
 import com.spawellness.exception.UserNotFound;
@@ -90,7 +91,7 @@ public class TreatmentService {
 
     public void update(Long id, TreatmentDTO treatmentDTO) {
         Treatment treatment = treatmentRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Не е намерена услуга с id " + id));
+                () -> new NotFoundException("Не е намерена услуга с id " + id));
 
         treatment.setName(treatmentDTO.getName());
         treatment.setDescription(treatmentDTO.getDescription());
@@ -111,7 +112,7 @@ public class TreatmentService {
 
     public void delete(Long id) {
         Treatment treatment = treatmentRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Не е намрена услуга с id " + id));
+                () -> new NotFoundException("Не е намрена услуга с id " + id));
 
         treatmentRepository.delete(treatment);
     }

@@ -3,12 +3,13 @@ package com.spawellness.controller;
 import com.spawellness.dto.ApiResponse;
 import com.spawellness.dto.TreatmentDTO;
 import com.spawellness.service.TreatmentService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/** Writes: admin, or a receptionist when all the treatment's specialists are in their studio (AccessRules). */
 @RestController
 @RequestMapping("api/treatment/")
 public class TreatmentController {
@@ -35,33 +36,24 @@ public class TreatmentController {
     }
 
     @PostMapping("create")
+    @PreAuthorize("@access.treatment(authentication.principal, null, #treatmentDTO)")
     public ResponseEntity<ApiResponse> create(@RequestBody TreatmentDTO treatmentDTO) {
-        try {
-            treatmentService.create(treatmentDTO);
-            return ResponseEntity.ok(new ApiResponse("Лечението е създадено успешно!"));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage()));
-        }
+        treatmentService.create(treatmentDTO);
+        return ResponseEntity.ok(new ApiResponse("Лечението е създадено успешно!"));
     }
 
     @PutMapping("{id}")
+    @PreAuthorize("@access.treatment(authentication.principal, #id, #treatmentDTO)")
     public ResponseEntity<ApiResponse> update(@PathVariable Long id,
                                               @RequestBody TreatmentDTO treatmentDTO) {
-        try {
-            treatmentService.update(id, treatmentDTO);
-            return ResponseEntity.ok(new ApiResponse("Лечението е ъпдейтнато успешно!"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage()));
-        }
+        treatmentService.update(id, treatmentDTO);
+        return ResponseEntity.ok(new ApiResponse("Лечението е ъпдейтнато успешно!"));
     }
 
     @DeleteMapping("{id}")
+    @PreAuthorize("@access.treatment(authentication.principal, #id, null)")
     public ResponseEntity<ApiResponse> delete(@PathVariable Long id) {
-        try {
-            treatmentService.delete(id);
-            return ResponseEntity.ok(new ApiResponse("Лечението е изтрито успешно"));
-        } catch (Exception e){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage()));
-        }
+        treatmentService.delete(id);
+        return ResponseEntity.ok(new ApiResponse("Лечението е изтрито успешно"));
     }
 }

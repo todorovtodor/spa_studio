@@ -24,6 +24,11 @@ import SpecialistAppointmentManagement from "../specialist/specialist-appointmen
 import CustomerAppointmentManagement from "../customer/customer-appointment-management/CustomerAppointmentManagement";
 import ProfileManagement from "../profile-management/ProfileManagement";
 import ResetPassword from "../reset-password/ResetPassword";
+import RequireRole from "../../common/components/RequireRole";
+import {UserRole} from "../../common/enum/UserRole";
+
+const {Admin, Customer, Specialist, Receptionist} = UserRole;
+const guard = (roles, element) => <RequireRole roles={roles}>{element}</RequireRole>;
 
 function Home() {
     return (
@@ -51,25 +56,25 @@ function HomePage() {
                 <Route path="/" element={<Home/>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/register" element={<RegisterPage/>}/>
-                <Route path="/studio-edit/:id" element={<StudioEdit/>}/>
-                <Route path="/schedule-management/:specialistId" element={<ScheduleManagement/>}/>
-                <Route path="/appointment-booking" element={<AppointmentBooking/>}/>
-                <Route path="/admin-home-page" element={<AdminHomePage/>}/>
-                <Route path="/admin-studio-management" element={<AdminStudioManagement/>}/>
-                <Route path="/admin-studio-create" element={<AdminCreateStudioPage/>}/>
-                <Route path="/admin-user-management" element={<AdminUserManagement/>}/>
-                <Route path="/admin-user-edit/:id" element={<AdminUserEdit/>}/>
-                <Route path="/admin-profession-management" element={<AdminProfessionManagement/>}/>
-                <Route path="/receptionist-home-page" element={<ReceptionistHomePage/>}/>
-                <Route path="/receptionist-specialist-management" element={<ReceptionistSpecialistManagement/>}/>
-                <Route path="/receptionist-specialist-edit/:id" element={<ReceptionistSpecialistEdit/>}/>
-                <Route path="/receptionist-specialist-create" element={<ReceptionistCreateSpecialist/>}/>
-                <Route path="/receptionist-treatment-management" element={<ReceptionistTreatmentManagement/>}/>
-                <Route path="/specialist-home-page" element={<SpecialistHomePage/>}/>
-                <Route path="/specialist-appointment-management/:specialistId" element={<SpecialistAppointmentManagement/>}/>
-                <Route path="/customer-home-page" element={<CustomerHomePage/>}/>
-                <Route path="/customer-appointment-management/:customerId" element={<CustomerAppointmentManagement/>}/>
-                <Route path="/profile-management" element={<ProfileManagement/>}/>
+                <Route path="/studio-edit/:id" element={guard([Admin, Receptionist], <StudioEdit/>)}/>
+                <Route path="/schedule-management/:specialistId" element={guard([Admin, Receptionist, Specialist], <ScheduleManagement/>)}/>
+                <Route path="/appointment-booking" element={guard([Customer, Receptionist], <AppointmentBooking/>)}/>
+                <Route path="/admin-home-page" element={guard([Admin], <AdminHomePage/>)}/>
+                <Route path="/admin-studio-management" element={guard([Admin], <AdminStudioManagement/>)}/>
+                <Route path="/admin-studio-create" element={guard([Admin], <AdminCreateStudioPage/>)}/>
+                <Route path="/admin-user-management" element={guard([Admin], <AdminUserManagement/>)}/>
+                <Route path="/admin-user-edit/:id" element={guard([Admin], <AdminUserEdit/>)}/>
+                <Route path="/admin-profession-management" element={guard([Admin], <AdminProfessionManagement/>)}/>
+                <Route path="/receptionist-home-page" element={guard([Receptionist], <ReceptionistHomePage/>)}/>
+                <Route path="/receptionist-specialist-management" element={guard([Receptionist], <ReceptionistSpecialistManagement/>)}/>
+                <Route path="/receptionist-specialist-edit/:id" element={guard([Receptionist], <ReceptionistSpecialistEdit/>)}/>
+                <Route path="/receptionist-specialist-create" element={guard([Receptionist], <ReceptionistCreateSpecialist/>)}/>
+                <Route path="/receptionist-treatment-management" element={guard([Receptionist], <ReceptionistTreatmentManagement/>)}/>
+                <Route path="/specialist-home-page" element={guard([Specialist], <SpecialistHomePage/>)}/>
+                <Route path="/specialist-appointment-management/:specialistId" element={guard([Specialist], <SpecialistAppointmentManagement/>)}/>
+                <Route path="/customer-home-page" element={guard([Customer], <CustomerHomePage/>)}/>
+                <Route path="/customer-appointment-management/:customerId" element={guard([Customer], <CustomerAppointmentManagement/>)}/>
+                <Route path="/profile-management" element={guard([Admin, Customer, Specialist, Receptionist], <ProfileManagement/>)}/>
                 <Route path="/reset-password" element={<ResetPassword/>}/>
             </Routes>
         </Router>

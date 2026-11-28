@@ -1,5 +1,6 @@
 package com.spawellness.service;
 
+import com.spawellness.exception.ConflictException;
 import com.spawellness.dto.CreateSpecialistDTO;
 import com.spawellness.dto.ReceptionistDTO;
 import com.spawellness.dto.SpecialistDTO;
@@ -15,6 +16,7 @@ import com.spawellness.repository.ProfessionRepository;
 import com.spawellness.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -163,13 +165,21 @@ public class UserService implements UserDetailsService {
         if (!isManager(id)) {
             userRepository.deleteById(id);
         } else {
-            throw new RuntimeException("Този потребител е мениджър на салон и не може да бъде изтрит!");
+            throw new ConflictException("Този потребител е мениджър на салон и не може да бъде изтрит!");
         }
     }
 
-    public void update(Long id, UserDTO userDTO) {
+    /** Non-admins may edit only their own profile: no role change, no moving between studios. */
+    public void update(Long id, UserDTO userDTO, boolean actorIsAdmin) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFound("Не е намерен потребител с id: " + id));
+
+        if (!actorIsAdmin) {
+            if (!user.getRole().name().equals(userDTO.getRole())) {
+                throw new AccessDeniedException("Само администратор може да сменя роля");
+            }
+            userDTO.setSpaStudio(null);
+        }
 
         List<SpaStudio> spaStudiosToBeUpdated = spaStudioRepository.findByManager(user);
         updateSpaStudios(spaStudiosToBeUpdated, null);

@@ -1,5 +1,6 @@
 package com.spawellness.service;
 
+import com.spawellness.exception.ConflictException;
 import com.spawellness.dto.ProfessionDTO;
 import com.spawellness.model.Profession;
 import com.spawellness.enums.Role;
@@ -60,7 +61,7 @@ public class ProfessionService {
         for(User user : users){
             Specialist specialist = (Specialist) user;
             if(specialist.getProfession().getId().equals(id)){
-                throw new RuntimeException("Тази професия е свързана със специалист с email " +
+                throw new ConflictException("Тази професия е свързана със специалист с email " +
                         specialist.getEmail() + " и не може да бъде изтрита");
             }
         }
@@ -71,7 +72,7 @@ public class ProfessionService {
         String professionName = professionDTO.name();
         Optional<Profession> profession = professionRepository.findByName(professionName);
         if(profession.isPresent()) {
-            throw new RuntimeException("Вече съществува професия с име " + professionName);
+            throw new ConflictException("Вече съществува професия с име " + professionName);
         } else {
             professionRepository.save(new Profession(professionName));
         }

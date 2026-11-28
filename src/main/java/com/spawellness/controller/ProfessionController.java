@@ -4,7 +4,6 @@ import com.spawellness.dto.ApiResponse;
 import com.spawellness.dto.ProfessionDTO;
 import com.spawellness.service.ProfessionService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,25 +35,13 @@ public class ProfessionController {
 
     @DeleteMapping("{id}")
     public ResponseEntity<ApiResponse> delete(@PathVariable Long id) {
-        try {
-            professionService.deleteById(id);
-            return ResponseEntity.ok(new ApiResponse("Професията е изтрита успешно!"));
-        } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse(e.getMessage()));
-        }
+        professionService.deleteById(id);
+        return ResponseEntity.ok(new ApiResponse("Професията е изтрита успешно!"));
     }
 
     @PostMapping
     public ResponseEntity<ApiResponse> create(@Valid @RequestBody ProfessionDTO professionDTO) {
-        try {
-            professionService.create(professionDTO);
-            return ResponseEntity.ok(new ApiResponse("Професията е създадена успешно!"));
-        } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse(e.getMessage()));
-        }
+        professionService.create(professionDTO);
+        return ResponseEntity.ok(new ApiResponse("Професията е създадена успешно!"));
     }
 }

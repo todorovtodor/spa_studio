@@ -3,9 +3,13 @@ package com.spawellness.controller;
 import com.spawellness.dto.ApiResponse;
 import com.spawellness.dto.AppointmentDTO;
 import com.spawellness.dto.FreeTimeSlotsDTO;
+import com.spawellness.enums.Role;
+import com.spawellness.security.AuthUser;
 import com.spawellness.service.AppointmentService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,35 +33,38 @@ public class AppointmentController {
     }
 
     @GetMapping("specialist/{id}")
+    @PreAuthorize("@access.specialist(authentication.principal, #id)")
     public List<AppointmentDTO> getSpecialistAppointment(@PathVariable Long id){
         return appointmentService.getAppointmentsForSpecialist(id);
     }
 
     @GetMapping("customer/{id}")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id()")
     public List<AppointmentDTO> getCustomerAppointment(@PathVariable Long id){
         return appointmentService.getAppointmentsForCustomer(id);
     }
 
+    /** A customer books for themselves; a receptionist for anyone, but only with their studio's specialists. */
     @PostMapping("create")
-    public ResponseEntity<ApiResponse> createAppointment(@RequestBody AppointmentDTO appointment) {
-        try {
-            appointmentService.create(appointment);
-            return ResponseEntity.ok(new ApiResponse("Резервацията е създадена успешно"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage()));
+    @PreAuthorize("hasAnyRole('ADMIN','CUSTOMER') or "
+            + "(hasRole('RECEPTIONIST') and @access.specialist(authentication.principal, #appointment.specialistId))")
+    public ResponseEntity<ApiResponse> createAppointment(@RequestBody AppointmentDTO appointment,
+                                                         @AuthenticationPrincipal AuthUser actor) {
+        if (actor.role() == Role.CUSTOMER && !actor.email().equalsIgnoreCase(appointment.getCustomerEmail())) {
+            throw new AccessDeniedException("Клиентите могат да резервират само за себе си");
         }
+        appointmentService.create(appointment);
+        return ResponseEntity.ok(new ApiResponse("Резервацията е създадена успешно"));
     }
 
     @PatchMapping("/{appointmentId}/status")
+    @PreAuthorize("@access.appointment(authentication.principal, #appointmentId)")
     public ResponseEntity<ApiResponse> updateStatus(
             @PathVariable Long appointmentId,
-            @RequestBody String status
+            @RequestBody String status,
+            @AuthenticationPrincipal AuthUser actor
     ) {
-        try {
-            appointmentService.updateStatus(appointmentId, status);
-            return ResponseEntity.ok(new ApiResponse("Статусът е обновен успешно"));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse(e.getMessage()));
-        }
+        appointmentService.updateStatus(appointmentId, status, actor);
+        return ResponseEntity.ok(new ApiResponse("Статусът е обновен успешно"));
     }
 }

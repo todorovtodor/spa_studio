@@ -1,5 +1,6 @@
 package com.spawellness.service;
 
+import com.spawellness.exception.ConflictException;
 import com.spawellness.dto.SpaStudioDTO;
 import com.spawellness.dto.CreateUpdateSpaStudioDTO;
 import com.spawellness.exception.SpaStudioAlreadyExistsException;
@@ -58,12 +59,12 @@ public class SpaStudioService {
                 () -> new SpaStudioNotFoundException("Не е намерен спа център с id: " + id));
         if (findReceptionistBySpaStudio(spaStudio).isPresent()) {
             Receptionist receptionist = findReceptionistBySpaStudio(spaStudio).get();
-            throw new RuntimeException("Към този спа център има свързан рецепционист с имейл - " + receptionist.getEmail()
+            throw new ConflictException("Към този спа център има свързан рецепционист с имейл - " + receptionist.getEmail()
                     + " и не може да бъде изтрит!");
         }
         if (findSpecialistBySpaStudio(spaStudio).isPresent()) {
             Specialist specialist = findSpecialistBySpaStudio(spaStudio).get();
-            throw new RuntimeException("Към този спа център има свързан терапевт с мейл - " + specialist.getEmail() +
+            throw new ConflictException("Към този спа център има свързан терапевт с мейл - " + specialist.getEmail() +
                     " и не може да бъде изтрит!");
         }
         spaStudioRepository.deleteById(id);
